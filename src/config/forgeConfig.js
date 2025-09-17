@@ -4,9 +4,8 @@
 
 export const FORGE_CONFIG = {
   // Replace these with your actual Forge app credentials
-  CLIENT_ID: process.env.REACT_APP_FORGE_CLIENT_ID || 'YOUR_CLIENT_ID_HERE',
-  CLIENT_SECRET: process.env.REACT_APP_FORGE_CLIENT_SECRET || 'YOUR_CLIENT_SECRET_HERE',
-  
+  CLIENT_ID: "REACT_APP_FORGE_CLIENT_ID",
+  CLIENT_SECRET: "REACT_APP_FORGE_CLIENT_SECRET",
   // Forge API endpoints
   BASE_URL: 'https://developer.api.autodesk.com',
   

@@ -117,3 +117,12 @@
     font-size: 14px;
   }
 }
+
+/* ... existing styles ... */
+
+.file-size-limit {
+  font-size: 12px !important;
+  color: #ff9800 !important;
+  margin-top: 5px;
+  font-weight: 500;
+}

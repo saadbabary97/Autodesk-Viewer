@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
+import { useLocation } from 'react-router-dom';
 import launchViewer from './ViewerFunctions';
-import { withRouter } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './Viewer.css';
 
 class Viewer extends Component {
@@ -10,23 +11,45 @@ class Viewer extends Component {
             isLoading: true,
             loadingProgress: 0,
             showHero: true,
-            viewerReady: false
+            viewerReady: false,
+            uploadedFile: null
         };
     }
 
     componentDidMount() {
+        // Check if there's an uploaded file from navigation state
+        const location = this.props.location;
+        if (location && location.state && location.state.uploadedFile) {
+            console.log('Uploaded file found:', location.state.uploadedFile);
+            this.setState({ uploadedFile: location.state.uploadedFile }, () => {
+                // Launch viewer after state is updated
+                this.launchViewerWithDocument();
+            });
+        } else {
+            console.log('No uploaded file, using default model');
+            // Launch the viewer with default document
+            this.launchViewerWithDocument();
+        }
+
         // Simulate loading progress for better UX
         this.simulateLoading();
+    }
+
+    launchViewerWithDocument = () => {
+        const { uploadedFile } = this.state;
         
-        // Launch the actual viewer
-        var documentId = 'urn:dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6cmVhY3QtZGF0YS12aWV3ZXIvQnVpbGRpbmdWaWV3LnJ2dA';
+        // Use uploaded file URN if available, otherwise use default
+        var documentId = uploadedFile ? uploadedFile.urn : 'urn:dXJuOmFkc2sub2JqZWN0czpvcy5vYmplY3Q6dmlld2VyLWZvcmdlL0Z1dHVyaXN0aWMlMjBCdWlsZGluZy5ydnQ';
+        
+        console.log('Launching viewer with document ID:', documentId);
+        console.log('Is uploaded file?', !!uploadedFile);
         
         // Add a small delay to show the beautiful loading animation
         setTimeout(() => {
             launchViewer('viewerDiv', documentId);
             this.setState({ viewerReady: true });
         }, 2500);
-    }
+    };
 
     simulateLoading() {
         const interval = setInterval(() => {
@@ -44,11 +67,11 @@ class Viewer extends Component {
     }
 
     goBack = () => {
-        this.props.history.push('/');
+        this.props.navigate('/');
     };
 
     render() {
-        const { isLoading, loadingProgress, showHero, viewerReady } = this.state;
+        const { isLoading, loadingProgress, showHero, viewerReady, uploadedFile } = this.state;
 
         return (
             <div className="viewer-container">
@@ -67,7 +90,9 @@ class Viewer extends Component {
                                 <span className="title-line">Autodesk</span>
                                 <span className="title-line">Viewer</span>
                             </h1>
-                            <p className="hero-subtitle">Experience your designs in stunning 3D</p>
+                            <p className="hero-subtitle">
+                                {uploadedFile ? 'Loading your uploaded model...' : 'Experience your designs in stunning 3D'}
+                            </p>
                             
                             {isLoading && (
                                 <div className="loading-container">
@@ -78,7 +103,7 @@ class Viewer extends Component {
                                         ></div>
                                     </div>
                                     <div className="loading-text">
-                                        Loading amazing 3D experience... {Math.round(loadingProgress)}%
+                                        {uploadedFile ? 'Processing your file...' : 'Loading amazing 3D experience...'} {Math.round(loadingProgress)}%
                                     </div>
                                 </div>
                             )}
@@ -104,6 +129,12 @@ class Viewer extends Component {
                                 <span className="back-icon">←</span>
                                 <span className="back-text">Back to Home</span>
                             </button>
+                            {uploadedFile && (
+                                <div className="uploaded-file-info">
+                                    <span className="file-icon">��</span>
+                                    <span className="file-name">Your Uploaded Model</span>
+                                </div>
+                            )}
                         </div>
                         <div className="viewer-controls">
                             <div className="control-group">
@@ -124,7 +155,7 @@ class Viewer extends Component {
                         {!viewerReady && (
                             <div className="viewer-loading">
                                 <div className="spinner"></div>
-                                <p>Initializing 3D Viewer...</p>
+                                <p>{uploadedFile ? 'Initializing your model...' : 'Initializing 3D Viewer...'}</p>
                             </div>
                         )}
                     </div>
@@ -135,7 +166,7 @@ class Viewer extends Component {
                     <div className="success-notification">
                         <div className="notification-content">
                             <span className="notification-icon">✓</span>
-                            <span>3D Viewer Ready!</span>
+                            <span>{uploadedFile ? 'Your Model Ready!' : '3D Viewer Ready!'}</span>
                         </div>
                     </div>
                 )}
@@ -144,4 +175,11 @@ class Viewer extends Component {
     }
 }
 
-export default withRouter(Viewer);
+// Wrapper component to use useNavigate and useLocation hooks
+function ViewerWrapper() {
+    const navigate = useNavigate();
+    const location = useLocation();
+    return <Viewer navigate={navigate} location={location} />;
+}
+
+export default ViewerWrapper;

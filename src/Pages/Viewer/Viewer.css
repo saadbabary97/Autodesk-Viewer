@@ -528,3 +528,49 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(102, 126, 234, 0.7);
 }
+/* ... existing styles ... */
+
+/* Uploaded File Info */
+.uploaded-file-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(102, 126, 234, 0.1);
+  padding: 8px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(102, 126, 234, 0.2);
+  margin-left: 15px;
+}
+
+.file-icon {
+  font-size: 16px;
+}
+
+.file-name {
+  font-size: 14px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+/* Responsive adjustments for uploaded file info */
+@media (max-width: 768px) {
+  .uploaded-file-info {
+    margin-left: 10px;
+    padding: 6px 10px;
+  }
+  
+  .file-name {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uploaded-file-info {
+    margin-left: 5px;
+    padding: 4px 8px;
+  }
+  
+  .file-name {
+    display: none; /* Hide text on very small screens, keep icon */
+  }
+}
