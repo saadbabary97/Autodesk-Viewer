@@ -2,12 +2,13 @@
 import Client from "../Auth";
 import axios from "axios";
 
-var getToken = {accessToken: Client.getAccesstoken()};
 var viewer;
 
 function launchViewer(div, urn){
     
-    getToken.accessToken.then((token) => {
+    Client.getAccesstoken().then((token) => {
+        
+        console.log('Token received:', token);
         
         var options = {
             'env': 'AutodeskProduction',
@@ -42,7 +43,9 @@ function launchViewer(div, urn){
             console.error('Failed fetching Forge manifest');
         };
 
-    })
+    }).catch((error) => {
+        console.error('Failed to get access token:', error);
+    });
 };
 
 function onGeometryLoaded(event){
@@ -53,7 +56,7 @@ function onGeometryLoaded(event){
 
     viewer.model.getExternalIdMapping((data) => {
 
-        axios.get('*your backend url/api/doors')
+        axios.get('http://localhost:8080/api/doors')
         .then((response) => {
             
             var doorInfo = new Map();
@@ -89,8 +92,8 @@ function onGeometryLoaded(event){
                         break;
                 }
             })
-        }).catch((error) => console.log(error));
-    }, (err) => console.log(err));
+        }).catch((error) => console.log('Error fetching doors:', error));
+    }, (err) => console.log('Error getting external ID mapping:', err));
 };
 
 export function getSelection(DoorFinish){
@@ -109,13 +112,13 @@ export function getSelection(DoorFinish){
                 "DoorFinish": DoorFinish
             };
 
-            axios.patch('*your backend url/api/doors/update', data)
+            axios.patch('http://localhost:8080/api/doors/update', data)
             .then((response) => {
                 alert("DoorFinish Value Updated");
                 window.location.reload();
             })
             .catch((err) => {
-                console.log(err);
+                console.log('Error updating door:', err);
             })
         });
     }

@@ -2,8 +2,9 @@ import React, { Component } from 'react';
 import { AppBar, Toolbar, Typography, IconButton, Button, FormControl, Select, Dialog,
     MenuItem, DialogTitle, DialogContentText, DialogContent, DialogActions, InputLabel } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { withRouter } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getSelection } from './Viewer/ViewerFunctions';
+import FileUpload from '../components/FileUpload';
 import './Home.css';
 
 class Home extends Component {
@@ -13,7 +14,9 @@ class Home extends Component {
 
         this.state = {
             open: false,
-            DoorFinish: "Satin"
+            DoorFinish: "Satin",
+            showFileUpload: false,
+            uploadedFile: null
         };
     };
 
@@ -36,12 +39,32 @@ class Home extends Component {
     };
 
     goToViewer = () => {
-        this.props.history.push('/viewer');
+        this.props.navigate('/viewer');
+    };
+
+    toggleFileUpload = () => {
+        this.setState(prevState => ({
+            showFileUpload: !prevState.showFileUpload
+        }));
+    };
+
+    handleFileUpload = (file) => {
+        console.log('File selected for upload:', file.name);
+    };
+
+    handleUploadComplete = (result) => {
+        console.log('Upload completed:', result);
+        this.setState({
+            uploadedFile: result,
+            showFileUpload: false
+        });
+        // Navigate to viewer with the uploaded file
+        this.props.navigate('/viewer', { state: { uploadedFile: result } });
     };
 
     render(){
 
-        const {DoorFinish, open} = this.state;
+        const {DoorFinish, open, showFileUpload} = this.state;
 
         return(
             <div className='viewer-home'>
@@ -71,6 +94,14 @@ class Home extends Component {
                             </Button>
                             <Button 
                                 color="inherit" 
+                                onClick={this.toggleFileUpload}
+                                className="upload-button"
+                                variant="outlined"
+                            >
+                                📁 Upload File
+                            </Button>
+                            <Button 
+                                color="inherit" 
                                 onClick={this.handleClickOpen}
                                 className="update-button"
                                 variant="outlined"
@@ -86,16 +117,47 @@ class Home extends Component {
                         <div className="hero-content-home">
                             <h1 className="main-title">Welcome to Autodesk Viewer</h1>
                             <p className="main-subtitle">Experience your 3D designs like never before</p>
-                            <Button 
-                                onClick={this.goToViewer}
-                                className="cta-button"
-                                variant="contained"
-                                size="large"
-                            >
-                                🚀 Launch Amazing 3D Viewer
-                            </Button>
+                            <div className="cta-buttons">
+                                <Button 
+                                    onClick={this.goToViewer}
+                                    className="cta-button"
+                                    variant="contained"
+                                    size="large"
+                                >
+                                    🚀 Launch Amazing 3D Viewer
+                                </Button>
+                                <Button 
+                                    onClick={this.toggleFileUpload}
+                                    className="cta-button upload-cta"
+                                    variant="outlined"
+                                    size="large"
+                                >
+                                    📁 Upload Your Own File
+                                </Button>
+                            </div>
                         </div>
                     </div>
+
+                    {/* File Upload Section */}
+                    {showFileUpload && (
+                        <div className="file-upload-section">
+                            <div className="upload-section-header">
+                                <h2>Upload Your 3D Model</h2>
+                                <p>Select a CAD file to view in our 3D viewer</p>
+                                <Button 
+                                    onClick={this.toggleFileUpload}
+                                    className="close-upload-btn"
+                                    variant="text"
+                                >
+                                    ✕ Close
+                                </Button>
+                            </div>
+                            <FileUpload 
+                                onFileUpload={this.handleFileUpload}
+                                onUploadComplete={this.handleUploadComplete}
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <Dialog
@@ -148,5 +210,10 @@ class Home extends Component {
     }
 };
 
-// Wrap with withRouter to get history prop
-export default withRouter(Home);
+// Wrapper component to use useNavigate hook
+function HomeWrapper() {
+    const navigate = useNavigate();
+    return <Home navigate={navigate} />;
+}
+
+export default HomeWrapper;

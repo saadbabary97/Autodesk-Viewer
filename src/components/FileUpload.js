@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './FileUpload.css';
 
-const FileUpload = ({ onFileUpload, onUploadComplete, forgeService }) => {
+const FileUpload = ({ onFileUpload, onUploadComplete }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState(null);
@@ -22,12 +22,22 @@ const FileUpload = ({ onFileUpload, onUploadComplete, forgeService }) => {
       return;
     }
 
+    // Check file size (100MB limit)
+    if (file.size > 100 * 1024 * 1024) {
+      setError('File size must be less than 100MB');
+      return;
+    }
+
     setIsUploading(true);
     setError(null);
     setUploadProgress(0);
 
     try {
-      // Simulate upload progress
+      // Create FormData for file upload
+      const formData = new FormData();
+      formData.append('file', file);
+
+      // Simulate progress updates
       const progressInterval = setInterval(() => {
         setUploadProgress(prev => {
           if (prev >= 90) {
@@ -38,11 +48,21 @@ const FileUpload = ({ onFileUpload, onUploadComplete, forgeService }) => {
         });
       }, 500);
 
-      // Upload file to Forge
-      const result = await forgeService.uploadFile(file);
-      
+      // Upload file to backend
+      const response = await fetch('http://localhost:8080/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
       clearInterval(progressInterval);
       setUploadProgress(100);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
 
       // Wait a moment to show 100% progress
       setTimeout(() => {
@@ -55,6 +75,7 @@ const FileUpload = ({ onFileUpload, onUploadComplete, forgeService }) => {
       setIsUploading(false);
       setUploadProgress(0);
       setError(`Upload failed: ${error.message}`);
+      console.error('Upload error:', error);
     }
   };
 
@@ -83,11 +104,14 @@ const FileUpload = ({ onFileUpload, onUploadComplete, forgeService }) => {
             </div>
           ) : (
             <div className="upload-content">
-              <div className="upload-icon">📁</div>
+              <div className="upload-icon">��</div>
               <h3>Upload CAD File</h3>
               <p>Click to select a file or drag and drop</p>
               <p className="supported-formats">
                 Supported formats: RVT, DWG, NWD, IFC, 3DS, OBJ, STL, STEP, IGES, SAT, SAB, IPT, IAM, IPJ, DGN, SKP, 3DM, MAX
+              </p>
+              <p className="file-size-limit">
+                Maximum file size: 100MB
               </p>
             </div>
           )}
